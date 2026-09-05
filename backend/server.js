@@ -5,6 +5,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
+const csurf = require('csurf');
 
 const app = express();
 // The cloud server will provide a PORT. We use that, or 3001 on your local machine.
@@ -15,7 +16,11 @@ const { BHASHINI_USER_ID, ULCA_API_KEY, BHASHINI_API_KEY } = process.env;
 app.use(cors());
 app.use(express.json());
 
-app.post('/api/translate', async (req, res) => {
+// CSRF protection middleware
+const csrfProtection = csurf({ cookie: true });
+app.use(csrfProtection);
+
+app.post('/api/translate', csrfProtection, async (req, res) => {
     // This is the working direct API call logic from Version 13
     console.log('Received a request to translate:', req.body.text);
     const options = {
